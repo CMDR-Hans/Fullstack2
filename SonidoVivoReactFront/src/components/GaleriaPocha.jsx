@@ -1,19 +1,18 @@
 import TarjetaProductoPocha from './TarjetaProductoPocha';
 
-function GaleriaProductos({ productosPocho }) {
+function GaleriaPocha({ productos }) {
   return (
     <div className="categories-grid">
-      {productosPocho.map((productosPocho) => (
+      {productos.map((producto) => (
         <TarjetaProductoPocha
-          key={productosPocho.id}
-          imagen={productosPocho.imagen}
-          nombre={productosPocho.nombre}
-          descripcion={productosPocho.descripcion}
-
+          key={producto.id}
+          imagen={producto.imagen}
+          nombre={producto.nombre}
+          descripcion={producto.descripcion}
         />
       ))}
     </div>
   );
 }
 
-export default GaleriaProductos;
+export default GaleriaPocha;

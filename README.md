@@ -27,6 +27,8 @@ Aplicación full stack para una tienda de instrumentos y equipos musicales. Incl
 
 ```text
 Sonido Vivo/
+├── README.md
+├── seed-demo-users.example.sql
 ├── SonidoVivoReactFront/  # Aplicación React
 └── SonidoVivoReactBack/   # API REST Spring Boot
 ```
@@ -63,15 +65,23 @@ spring.datasource.password=
 
 Si tu usuario o contraseña de MySQL son diferentes, modifícalos antes de iniciar la aplicación. No publiques contraseñas reales en el repositorio.
 
-### Seguridad y primer administrador
+### Seguridad y cuentas de presentación
 
 El backend requiere una clave Base64 de al menos 32 bytes aleatorios (256 bits) para firmar y validar los JWT con HS256. En desarrollo local no necesitas configurarla: si `JWT_SECRET` no está definida, el perfil local genera una clave automáticamente y la guarda fuera del repositorio en `%LOCALAPPDATA%\SonidoVivo\jwt-secret.txt` (o en `~/.sonidovivo/jwt-secret.txt` en otros sistemas). Se reutiliza en los siguientes inicios, también desde IntelliJ.
 
 No borres ni compartas el archivo de clave local. Si lo eliminas, se generará una nueva al iniciar y los tokens anteriores dejarán de ser válidos; los usuarios tendrán que iniciar sesión de nuevo. Los tokens duran una hora. En producción activa un perfil distinto de `local` y configura `JWT_SECRET` mediante el gestor de secretos del entorno; el backend se negará a iniciar si falta.
 
-Flyway crea la tabla `usuarios`. El registro público `POST /api/v1/auth/register` crea una cuenta CLIENT y su perfil asociado; el correo usado para iniciar sesión debe estar incluido en `cliente.emails`. Para crear el primer administrador, genera un hash BCrypt para una contraseña elegida y ejecuta el SQL después de aplicar las migraciones:
+Flyway crea la tabla `usuarios`. El registro público `POST /api/v1/auth/register` crea una cuenta CLIENT y su perfil asociado; el correo usado para iniciar sesión debe estar incluido en `cliente.emails`.
 
-Desde PowerShell, carga BCrypt en JShell y genera el hash de una clave privada:
+#### Cuentas de presentación
+
+El archivo `seed-demo-users.example.sql` es una plantilla sin credenciales reales. Para preparar cuentas locales, copia la plantilla a `seed-demo-users.sql` y reemplaza los dos marcadores BCrypt por hashes propios. El archivo local está excluido de Git para evitar publicar credenciales:
+
+```powershell
+Copy-Item .\seed-demo-users.example.sql .\seed-demo-users.sql
+```
+
+Genera cada hash con Spring Security. Desde PowerShell:
 
 ```powershell
 cd SonidoVivoReactBack
@@ -80,21 +90,21 @@ $classpath = "target\classes;" + (Get-Content target\security-classpath.txt -Raw
 jshell --class-path $classpath
 ```
 
-En JShell:
+En JShell, genera un hash por cuenta con la contraseña local que quieras usar (mínimo 8 caracteres):
 
 ```java
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-new BCryptPasswordEncoder().encode("TU_CLAVE_PRIVADA")
+new BCryptPasswordEncoder().encode("TU_CLAVE_LOCAL")
 ```
 
-Usa el valor resultante en `password_hash`:
+Pega cada resultado en el marcador correspondiente del archivo local. Inicia el backend al menos una vez para que Flyway cree las tablas y luego ejecuta `seed-demo-users.sql` desde MySQL Workbench, conectado a la base `sonidoVivo`. El seed conserva perfiles existentes y restablece las contraseñas al volver a ejecutarse.
 
-```sql
-INSERT INTO usuarios (email, password_hash, rol, cliente_id)
-VALUES ('admin@sonidovivo.cl', '<hash-BCrypt-de-la-contrasena>', 'ADMIN', NULL);
-```
+| Rol | Correo | Contraseña |
+|---|---|---|
+| ADMIN | `admin@sonidovivo.cl` | Definida localmente |
+| CLIENT | `prueba1@sonidovivo.cl` | Definida localmente |
 
-Nunca guardes la contraseña en texto plano ni uses el marcador del ejemplo.
+Las contraseñas se almacenan en la base de datos como hashes BCrypt. Usa estas cuentas solo para la demostración local, nunca en producción.
 
 Las migraciones de Flyway se ejecutan automáticamente desde:
 
@@ -116,6 +126,16 @@ El script prepara o reutiliza la clave JWT local y luego ejecuta `.\mvnw.cmd spr
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\run-local.ps1
 ```
+
+### Iniciar backend y frontend juntos
+
+El script `start-local.ps1` de la raíz abre ambos servidores en terminales separadas. Después de cargar las cuentas de presentación con el seed, inicia sesión con una de ellas:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-local.ps1
+```
+
+Cierra cualquier servidor que ya esté usando los puertos 8080 o 5173 antes de ejecutar el script.
 
 Para iniciar directamente con Maven en lugar del script, primero configura una variable de entorno `JWT_SECRET` válida. El backend fallará al iniciar si la clave falta, no es Base64 válido o representa menos de 32 bytes.
 
@@ -164,6 +184,8 @@ npm run dev
 Abre la aplicación en:
 
 - http://localhost:5173/
+
+La portada muestra hasta seis productos disponibles y `/productos` muestra el catálogo completo. Ambas vistas cargan los productos desde el backend y no incluyen productos sin stock.
 
 ### Comandos útiles del frontend
 

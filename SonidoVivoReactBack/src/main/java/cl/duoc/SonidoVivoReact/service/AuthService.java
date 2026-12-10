@@ -87,6 +87,7 @@ public class AuthService {
 
     private AuthResponseDTO crearToken(Usuario usuario) {
         Instant ahora = Instant.now();
+        // El token identifica al usuario y aporta el rol y clienteId para autorizar las compras.
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer("sonido-vivo")
                 .issuedAt(ahora)

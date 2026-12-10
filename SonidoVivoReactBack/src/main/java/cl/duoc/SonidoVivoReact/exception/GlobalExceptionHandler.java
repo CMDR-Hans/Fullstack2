@@ -6,7 +6,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -37,7 +36,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleInvalidBody(MethodArgumentNotValidException exception) {
         Map<String, String> details = exception.getBindingResult().getFieldErrors().stream()
                 .collect(Collectors.toMap(
-                        FieldError::getField,
+                        fieldError -> fieldError.getField(),
                         error -> error.getDefaultMessage() == null ? "Valor inválido" : error.getDefaultMessage(),
                         (first, ignored) -> first
                 ));

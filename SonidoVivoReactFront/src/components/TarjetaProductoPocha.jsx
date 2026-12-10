@@ -1,4 +1,4 @@
-
+import { Link } from 'react-router-dom';
 
 function TarjetaProductoPocha({ imagen, nombre, descripcion}) {
 
@@ -11,7 +11,7 @@ function TarjetaProductoPocha({ imagen, nombre, descripcion}) {
       <div className="category-info">
         <h3>{nombre}</h3>
         <p className="descripcion">{descripcion}</p>
-        <a href="/Productos" class="btn-category">Ver {nombre}</a>
+        <Link to="/productos" className="btn-category">Ver en catálogo</Link>
         
       </div>
       

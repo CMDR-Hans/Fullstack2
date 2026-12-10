@@ -14,6 +14,7 @@ apiClient.interceptors.request.use((config) => {
   try {
     const session = JSON.parse(localStorage.getItem('sonido-vivo-session') || 'null');
     if (session?.accessToken) {
+      // Las rutas protegidas reciben el JWT de la sesion actual.
       config.headers.Authorization = `Bearer ${session.accessToken}`;
     }
   } catch {

@@ -36,6 +36,7 @@ public class VentaService {
 
     @Transactional
     public Venta procesarVenta(VentaRequestDTO request) {
+        // Mantiene stock, detalles y total en una sola operacion atomica.
         // 1. Validar existencia del cliente
         Cliente cliente = clienteRepository.findById(request.getClienteId())
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado con ID: " + request.getClienteId()));

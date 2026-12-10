@@ -2,16 +2,16 @@
 
 ## Repository shape
 - The workspace contains two independently run projects: `SonidoVivoReactFront/` (Vite/React) and `SonidoVivoReactBack/` (Spring Boot/Maven).
-- Frontend routes and server integration are separate concerns; do not infer backend types from the static catalog in `src/data/*.js`.
+- The product catalog comes from the backend API; do not use static catalog data as the source of persisted product fields.
 - Backend package root: `cl.duoc.SonidoVivoReact`; API context is `/api/v1` on port `8080`.
 
 ## Frontend architecture
-- `src/main.jsx` installs `BrowserRouter` and `CartProvider`; `src/App.jsx` declares `/`, `/productos`, and `/admin/clientes` routes.
+- `src/main.jsx` installs `BrowserRouter`, `AuthProvider`, and `CartProvider`; `src/App.jsx` declares storefront, auth, account, and admin routes.
 - Compose pages in `src/views/*.jsx` with shared `Header`, `Seccion`, `Footer`, and route-specific galleries.
-- Static marketing/catalog data lives in `src/data/`. `Productos.jsx` maps `productos` through `GaleriaProductos` → `TarjetaProducto`; Home uses `productosPocho` and Pocha cards.
+- `Home.jsx` and `Productos.jsx` share `useCatalogoProductos`; Home displays up to six available products and `/productos` displays the full available catalog.
 - Cart state is centralized in `src/context/CartContext.jsx` and persisted in `localStorage` under `sonido-vivo-cart`. Use `useCart()` for add/remove/quantity/total behavior; `CartDrawer.jsx` renders the current drawer.
-- The cart currently has a finalization button but no checkout API call. The backend has sales endpoints, so implement cross-component integration deliberately rather than assuming checkout already works.
-- `src/service/BookService.js` is the sole Axios client (base `http://localhost:8080/api/v1`) and contains legacy `Book*` compatibility aliases for the cliente CRUD used by `BookList.jsx`/`BookForm.jsx`.
+- `CartDrawer.jsx` submits purchases to `POST /ventas`; stock is deducted transactionally by the backend.
+- `src/service/BookService.js` is the sole Axios client (base `/api/v1`, proxied to the local backend by Vite) and attaches the current JWT.
 - Preserve Spanish UI text and Bootstrap/component conventions. Use `className`, `Header itemsMenu={itemsMenu}`, and `Seccion` `clase`/`children` patterns.
 
 ## Backend architecture
@@ -25,7 +25,7 @@
 ## Database and integration setup
 - Backend config is local-only in `application.properties`: MySQL `localhost:3306/sonidoVivo`, username `root`, empty password. Run with MySQL available before service/controller tests that load JPA context.
 - CORS allows `localhost:5173` and `localhost:3000`; Swagger is at `http://localhost:8080/api/v1/swagger-ui.html` and the OpenAPI JSON at `/api/v1/api-docs`.
-- Product fields persisted by the backend are `id`, `nombre`, `precio`, `stock`; frontend static products use `id`, `imagen`, `nombre`, `descripcion`, `precio` and are not automatically synced.
+- Product fields persisted by the backend are `id`, `nombre`, `precio`, `stock`, `descripcion`, and `imagen`.
 
 ## Developer workflows
 - Frontend: `cd SonidoVivoReactFront; npm install; npm run dev` (5173), `npm run build`, `npm run lint`, `npm test -- --run`.
