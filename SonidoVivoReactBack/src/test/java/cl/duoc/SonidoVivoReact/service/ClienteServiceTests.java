@@ -41,13 +41,13 @@ class ClienteServiceTests {
         request.setPrimerNombre(" Ana ");
         request.setPrimerApellido(" Pérez ");
         request.setEmails(List.of(" Ana.Perez@Example.COM "));
-        request.setTelefonos(List.of("9 6123 4567"));
+        request.setTelefonos(List.of("96123456"));
 
         ClienteResponseDTO result = clienteService.registrarCliente(request);
 
         assertThat(result.primerNombre()).isEqualTo("Ana");
         assertThat(result.emails()).containsExactly("ana.perez@example.com");
-        assertThat(result.telefonos()).containsExactly("+56961234567");
+        assertThat(result.telefonos()).containsExactly("+56996123456");
     }
 
     @Test
@@ -70,11 +70,11 @@ class ClienteServiceTests {
         request.setPrimerNombre("Ana");
         request.setPrimerApellido("Pérez");
         request.setEmails(List.of("ana@example.com"));
-        request.setTelefonos(List.of("no-es-un-telefono"));
+        request.setTelefonos(List.of("+56996123456"));
 
         assertThatThrownBy(() -> clienteService.registrarCliente(request))
                 .isInstanceOf(BadRequestException.class)
-                .hasMessage("El teléfono no tiene un formato válido.");
+            .hasMessage("El teléfono debe contener exactamente 8 dígitos, sin prefijo ni separadores.");
 
         verifyNoInteractions(clienteRepository);
     }

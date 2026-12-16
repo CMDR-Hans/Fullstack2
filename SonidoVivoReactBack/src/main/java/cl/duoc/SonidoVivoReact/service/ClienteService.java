@@ -6,9 +6,6 @@ import cl.duoc.SonidoVivoReact.exception.BadRequestException;
 import cl.duoc.SonidoVivoReact.model.Cliente;
 import cl.duoc.SonidoVivoReact.exception.ResourceNotFoundException;
 import cl.duoc.SonidoVivoReact.repository.ClienteRepository;
-import com.google.i18n.phonenumbers.NumberParseException;
-import com.google.i18n.phonenumbers.PhoneNumberUtil;
-import com.google.i18n.phonenumbers.Phonenumber;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,8 +17,6 @@ import java.util.Set;
 
 @Service
 public class ClienteService {
-
-    private static final PhoneNumberUtil PHONE_NUMBER_UTIL = PhoneNumberUtil.getInstance();
 
     private final ClienteRepository clienteRepository;
 
@@ -106,15 +101,10 @@ public class ClienteService {
     }
 
     private String normalizarTelefono(String telefono) {
-        try {
-            Phonenumber.PhoneNumber numero = PHONE_NUMBER_UTIL.parse(telefono, "CL");
-            if (!PHONE_NUMBER_UTIL.isValidNumber(numero)) {
-                throw new BadRequestException("El teléfono no es válido.");
-            }
-            return PHONE_NUMBER_UTIL.format(numero, PhoneNumberUtil.PhoneNumberFormat.E164);
-        } catch (NumberParseException exception) {
-            throw new BadRequestException("El teléfono no tiene un formato válido.");
+        if (telefono == null || !telefono.matches("[0-9]{8}")) {
+            throw new BadRequestException("El teléfono debe contener exactamente 8 dígitos, sin prefijo ni separadores.");
         }
+        return "+569" + telefono;
     }
 
     private ClienteResponseDTO toResponse(Cliente cliente) {

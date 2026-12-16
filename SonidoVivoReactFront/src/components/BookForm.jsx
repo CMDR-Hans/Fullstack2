@@ -11,6 +11,10 @@ const initialForm = {
   telefonos: [''],
 };
 
+const isLocalPhone = (phone) => /^[0-9]{8}$/.test(phone);
+const phoneToLocalInput = (phone) => phone.startsWith('+569') ? phone.slice(4) : phone;
+const isLegacyPhone = (phone) => /^\+[1-9][0-9]{7,14}$/.test(phone) && !phone.startsWith('+569');
+
 const getApiError = (error, fallback) => {
   const data = error?.response?.data;
 
@@ -42,7 +46,9 @@ function BookForm() {
           primerApellido: data.primerApellido ?? '',
           segundoApellido: data.segundoApellido ?? '',
           emails: Array.isArray(data.emails) && data.emails.length ? data.emails : [''],
-          telefonos: Array.isArray(data.telefonos) && data.telefonos.length ? data.telefonos : [''],
+          telefonos: Array.isArray(data.telefonos) && data.telefonos.length
+            ? data.telefonos.map(phoneToLocalInput)
+            : [''],
         });
       } catch (err) {
         setError(getApiError(err, 'No se pudo cargar el cliente seleccionado.'));
@@ -56,6 +62,7 @@ function BookForm() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+    setError('');
     setForm((currentForm) => ({
       ...currentForm,
       [name]: value,
@@ -63,6 +70,7 @@ function BookForm() {
   };
 
   const handleArrayChange = (field, index, value) => {
+    setError('');
     setForm((currentForm) => {
       const nextValues = [...currentForm[field]];
       nextValues[index] = value;
@@ -96,6 +104,16 @@ function BookForm() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+
+    if (form.telefonos.some(isLegacyPhone)) {
+      setError('Elimina o reemplaza los teléfonos anteriores antes de guardar. Ingresa solo los 8 dígitos después del prefijo +56 9.');
+      return;
+    }
+
+    if (form.telefonos.some((telefono) => telefono && !isLocalPhone(telefono))) {
+      setError('Cada teléfono debe contener exactamente 8 dígitos después del prefijo +56 9.');
+      return;
+    }
 
     try {
       const payload = buildPayload();
@@ -176,18 +194,28 @@ function BookForm() {
             <label className="form-label">Teléfonos</label>
             {form.telefonos.map((telefono, index) => (
               <div className="d-flex gap-2 mb-2" key={`telefono-${index}`}>
-                <input
-                  type="tel"
-                  className="form-control"
-                  value={telefono}
-                  onChange={(event) => handleArrayChange('telefonos', index, event.target.value)}
-                  placeholder="Ej: 9 6123 4567"
-                />
-                {form.telefonos.length > 1 && (
-                  <button type="button" className="btn btn-outline-danger" onClick={() => removeArrayItem('telefonos', index)} aria-label="Eliminar teléfono">
-                    ×
-                  </button>
+                {isLegacyPhone(telefono) ? (
+                  <div className="input-group">
+                    <span className="input-group-text">Anterior</span>
+                    <input type="text" className="form-control" value={telefono} readOnly />
+                  </div>
+                ) : (
+                  <div className="input-group">
+                    <span className="input-group-text fw-bold">+56 9</span>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={8}
+                      className="form-control"
+                      value={telefono}
+                      onChange={(event) => handleArrayChange('telefonos', index, event.target.value.replace(/\D/g, '').slice(0, 8))}
+                      placeholder="12345678"
+                    />
+                  </div>
                 )}
+                <button type="button" className="btn btn-outline-danger" onClick={() => removeArrayItem('telefonos', index)} aria-label="Eliminar teléfono">
+                  ×
+                </button>
               </div>
             ))}
             <button type="button" className="btn btn-sm btn-outline-light" onClick={() => addArrayItem('telefonos')}>

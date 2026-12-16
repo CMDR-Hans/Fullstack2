@@ -3,6 +3,7 @@ package cl.duoc.SonidoVivoReact.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -28,7 +29,7 @@ public class ClienteRequestDTO {
     @NotEmpty
     private List<@NotBlank @Email @Size(max = 254) String> emails;
 
-    private List<@NotBlank @Size(max = 32) String> telefonos;
+    private List<@NotBlank @Pattern(regexp = "[0-9]{8}", message = "Cada teléfono debe contener exactamente 8 dígitos.") String> telefonos;
 
     public void setEmails(List<String> emails) {
         this.emails = emails == null
