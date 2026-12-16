@@ -63,11 +63,11 @@ spring.datasource.username=root
 spring.datasource.password=
 ```
 
-Si tu usuario o contraseña de MySQL son diferentes, modifícalos antes de iniciar la aplicación. No publiques contraseñas reales en el repositorio.
+Si tu usuario o contraseña de MySQL son diferentes, modifícalos antes de iniciar la aplicación. No hay contraseñas reales publicadas en el repositorio
 
 ### Seguridad y cuentas de presentación
 
-El backend requiere una clave Base64 de al menos 32 bytes aleatorios (256 bits) para firmar y validar los JWT con HS256. En desarrollo local no necesitas configurarla: si `JWT_SECRET` no está definida, el perfil local genera una clave automáticamente y la guarda fuera del repositorio en `%LOCALAPPDATA%\SonidoVivo\jwt-secret.txt` (o en `~/.sonidovivo/jwt-secret.txt` en otros sistemas). Se reutiliza en los siguientes inicios, también desde IntelliJ.
+El backend requiere una clave Base64 de al menos 32 bytes aleatorios (256 bits) para firmar y validar los JWT con HS256. En desarrollo local no necesitas configurarla: si `JWT_SECRET` no está definida, el perfil local genera una clave automáticamente y la guarda fuera del repositorio en `%LOCALAPPDATA%\SonidoVivo\jwt-secret.txt` (o en `~/.sonidovivo/jwt-secret.txt` en otros sistemas). Se reutiliza en los siguientes inicios, también desde IntelliJ.(No es necesario seguir estos pasos uno puede crearlas como se ve mas abajo)
 
 No borres ni compartas el archivo de clave local. Si lo eliminas, se generará una nueva al iniciar y los tokens anteriores dejarán de ser válidos; los usuarios tendrán que iniciar sesión de nuevo. Los tokens duran una hora. En producción activa un perfil distinto de `local` y configura `JWT_SECRET` mediante el gestor de secretos del entorno; el backend se negará a iniciar si falta.
 
@@ -104,7 +104,7 @@ Pega cada resultado en el marcador correspondiente del archivo local. Inicia el 
 | ADMIN | `admin@sonidovivo.cl` | Definida localmente |
 | CLIENT | `prueba1@sonidovivo.cl` | Definida localmente |
 
-Las contraseñas se almacenan en la base de datos como hashes BCrypt. Usa estas cuentas solo para la demostración local, nunca en producción.
+Las contraseñas se almacenan en la base de datos como hashes BCrypt. Uso de cuentas para uso local (terrible idea si fuera produccion)
 
 Las migraciones de Flyway se ejecutan automáticamente desde:
 
